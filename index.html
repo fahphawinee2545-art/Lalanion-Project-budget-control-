@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบควบคุมและติดตามงบประมาณโปรเจกต์</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(33, 150, 243, 0.2);
+            overflow: hidden;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            padding: 0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom: 3px solid #fff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #1976d2;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2196f3;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #1976d2;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bbdefb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e3f2fd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-completed { background: #c8e6c9; color: #2e7d32; }
+        .status-progress { background: #fff9c4; color: #f57f17; }
+        .status-hold { background: #ffccbc; color: #d84315; }
+        .status-notstarted { background: #e0e0e0; color: #424242; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .dashboard-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .dashboard-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .budget-summary {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .budget-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #90caf9;
+        }
+
+        .budget-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+            color: #1976d2;
+        }
+
+        .staff-list {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .staff-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 300px;
+            border-left: 2px solid #666;
+            border-bottom: 2px solid #666;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #2196f3, #64b5f6);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s;
+            min-width: 40px;
+            max-width: 80px;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: translateY(-5px);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            white-space: nowrap;
+            color: #666;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #1976d2;
+            font-size: 14px;
+        }
+
+        .pie-chart {
+            width: 400px;
+            height: 400px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .donut-chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .staff-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .staff-card {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .staff-card h4 {
+            color: #1976d2;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(33, 150, 243, 0.2);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab(0)">📋 Homepage</button>
+            <button class="nav-tab" onclick="switchTab(1)">👥 Staff</button>
+            <button class="nav-tab" onclick="switchTab(2)">📊 Management</button>
+            <button class="nav-tab" onclick="switchTab(3)">📈 Dashboard</button>
+        </div>
+
+        <!-- Import/Export Menu Modal -->
+        <div id="importExportModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+            <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                <h3 style="color: #1976d2; margin-bottom: 20px;">📦 จัดการข้อมูล</h3>
+                
+                <div style="margin-bottom: 25px; padding: 15px; background: #e3f2fd; border-radius: 8px; border-left: 4px solid #2196f3;">
+                    <p style="margin: 0; color: #1976d2;">💾 ข้อมูลจะถูกบันทึกอัตโนมัติใน Browser</p>
+                </div>
+                
+                <div style="margin-bottom: 25px;">
+                    <h4 style="color: #1976d2; margin-bottom: 10px;">📤 ส่งออกข้อมูล</h4>
+                    <button type="button" class="btn" onclick="exportData(); closeImportExportMenu();" style="width: 100%;">💾 ส่งออกเป็น JSON</button>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: #1976d2; margin-bottom: 10px;">📥 นำเข้าข้อมูล</h4>
+                    <button type="button" class="btn btn-success" onclick="document.getElementById('importFile').click()" style="width: 100%;">📋 นำเข้าข้อมูล JSON</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event); closeImportExportMenu();">
+                </div>
+                
+                <button type="button" class="btn btn-danger" onclick="closeImportExportMenu()" style="width: 100%;">❌ ปิด</button>
+            </div>
+        </div>
+
+        <!-- หน้าแรก -->
+        <div class="tab-content active" id="tab-0">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="margin: 0;">📋 ข้อมูลโปรเจกต์</h2>
+                <button type="button" class="btn" onclick="showImportExportMenu()" style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);">📦 จัดการข้อมูล</button>
+            </div>
+            
+            <div class="form-group">
+                <label>ชื่อโปรเจกต์</label>
+                <input type="text" id="projectName" placeholder="กรอกชื่อโปรเจกต์">
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>วันที่กำหนดเริ่มงาน</label>
+                    <input type="date" id="startDate" onchange="calculateProjectHoursFromDates()">
+                </div>
+                <div class="form-group">
+                    <label>วันที่กำหนดเสร็จงาน</label>
+                    <input type="date" id="endDate" onchange="calculateProjectHoursFromDates()">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ชั่วโมงที่กำหนด (คำนวณจากวันที่)</label>
+                <input type="number" id="totalHours" placeholder="0" readonly style="background: #f5f5f5;">
+            </div>
+
+            <div class="form-group">
+                <label>งบประมาณจากลูกค้า (บาท)</label>
+                <input type="number" id="clientBudget" placeholder="0" oninput="calculateBudget()">
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>หักกำไร (%)</label>
+                    <input type="number" id="profitPercent" placeholder="0" min="0" max="100" oninput="calculateBudget()">
+                </div>
+                <div class="form-group">
+                    <label>ค่าใช้จ่ายอื่น ๆ (%)</label>
+                    <input type="number" id="negotiatePercent" placeholder="0" min="0" max="100" oninput="calculateBudget()">
+                </div>
+            </div>
+
+            <div class="budget-summary">
+                <div class="budget-row">
+                    <span>งบจากลูกค้า:</span>
+                    <span id="displayClientBudget">0 บาท</span>
+                </div>
+                <div class="budget-row">
+                    <span>หักกำไร:</span>
+                    <span id="displayProfit">0 บาท</span>
+                </div>
+                <div class="budget-row">
+                    <span>ค่าใช้จ่ายอื่น ๆ:</span>
+                    <span id="displayNegotiate">0 บาท</span>
+                </div>
+                <div class="budget-row">
+                    <span>งบที่ใช้ได้จริง:</span>
+                    <span id="displayRealBudget">0 บาท</span>
+                </div>
+            </div>
+
+            <button class="btn" type="button" onclick="saveProject()" style="margin-top: 20px;">💾 บันทึกโปรเจกต์</button>
+
+            <h3 style="color: #1976d2; margin-top: 30px; margin-bottom: 15px;">เพิ่ม Task</h3>
+            
+            <div class="form-group">
+                <label>รายละเอียด Task</label>
+                <textarea id="taskDetail" placeholder="รายละเอียด..."></textarea>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Priority</label>
+                    <input type="number" id="taskPriority" min="1" max="10" value="5">
+                </div>
+                <div class="form-group">
+                    <label>ประเมิน</label>
+                    <input type="number" id="taskManday" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>หน่วย</label>
+                    <select id="taskMandayUnit">
+                        <option value="hours">ชั่วโมง</option>
+                        <option value="days">วัน</option>
+                        <option value="months">เดือน</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ราคางาน (บาท)</label>
+                <input type="number" id="taskPrice" placeholder="0">
+            </div>
+
+            <h4 style="color: #1976d2; margin-top: 20px; margin-bottom: 10px;">👥 เพิ่มพนักงาน</h4>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>ชื่อพนักงาน</label>
+                    <input type="text" id="staffName" placeholder="ชื่อพนักงาน" list="staffList">
+                    <datalist id="staffList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>ตำแหน่ง</label>
+                    <select id="staffPosition">
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="Business Analyst">Business Analyst</option>
+                        <option value="System Analyst">System Analyst</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="Backend">Backend</option>
+                        <option value="Full Stack Developer">Full Stack Developer</option>
+                        <option value="UX/UI Designer">UX/UI Designer</option>
+                        <option value="QA/Tester">QA/Tester</option>
+                        <option value="DevOps Engineer">DevOps Engineer</option>
+                        <option value="other">อื่นๆ</option>
+                    </select>
+                    <input type="text" id="staffPositionCustom" placeholder="ระบุตำแหน่ง" style="display:none; margin-top: 10px;">
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-success" onclick="addStaffToTask()">+ เพิ่มพนักงาน</button>
+
+            <div id="taskStaffList" class="staff-list" style="display: none;">
+                <h5 style="color: #1976d2; margin-bottom: 10px;">พนักงานใน Task นี้:</h5>
+                <div id="taskStaffItems"></div>
+            </div>
+
+            <button class="btn" type="button" onclick="saveTask()" style="margin-top: 20px;">💾 บันทึก Task</button>
+            <button class="btn btn-danger" type="button" onclick="clearTaskForm()" style="margin-top: 20px;">🗑️ เคลียร์ฟอร์ม</button>
+
+            <h3 style="color: #1976d2; margin-top: 30px; margin-bottom: 15px;">รายการ Tasks</h3>
+            
+            <div id="tasksList"></div>
+
+            <div class="budget-summary" style="margin-top: 30px;">
+                <div class="budget-row">
+                    <span>รวมราคาทั้งหมด:</span>
+                    <span id="totalTaskPrice">0 บาท</span>
+                </div>
+                <div class="budget-row">
+                    <span>รวม Man-day:</span>
+                    <span id="totalManday">0 วัน</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- หน้า Staff -->
+        <div class="tab-content" id="tab-1">
+            <h2>👥 จัดการพนักงาน</h2>
+            
+            <div class="form-group">
+                <label>วันที่</label>
+                <input type="date" id="staffDate">
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>ชื่อพนักงาน</label>
+                    <select id="staffNameSelect" onchange="loadStaffTasksForSelected()">
+                        <option value="">-- เลือกพนักงาน --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ชั่วโมงทำงาน/วัน</label>
+                    <input type="number" id="staffHoursPerDay" value="8" readonly>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <button type="button" class="btn" onclick="viewAllStaff()">👥 ดูรวมทุกคน</button>
+            </div>
+
+            <div class="form-group">
+                <label>🔍 เลือก Task</label>
+                <input type="text" id="staffTaskSearch" placeholder="🔍 ค้นหา Task..." oninput="filterTasksForStaff()" style="width: 100%; margin-bottom: 10px;">
+                <select id="staffTaskSelect" size="5" style="width: 100%; min-height: 120px;">
+                    <option value="">-- เลือก Task --</option>
+                </select>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>ชั่วโมงที่ทำ</label>
+                    <input type="number" id="staffHours" placeholder="0" oninput="calculateStaffDays()">
+                </div>
+                <div class="form-group">
+                    <label>คำนวณเป็นวัน</label>
+                    <input type="text" id="staffDays" readonly placeholder="0 วัน" style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>ค่าใช้จ่าย (บาท)</label>
+                    <input type="number" id="staffCost" placeholder="0">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>สถานะ</label>
+                <select id="staffStatus">
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="On Hold">On Hold</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn btn-success" onclick="addStaffWork()">+ เพิ่มงาน</button>
+            <button type="button" class="btn" id="saveStaffEditBtn" onclick="saveStaffEdit()" style="display: none;">💾 บันทึกการแก้ไข</button>
+            <button type="button" class="btn btn-danger" id="cancelStaffEditBtn" onclick="cancelStaffEdit()" style="display: none;">❌ ยกเลิก</button>
+            <button type="button" class="btn btn-danger" onclick="clearStaffInputs()">🗑️ เคลียร์</button>
+
+            <h3 style="color: #1976d2; margin-top: 30px; margin-bottom: 15px;">รายการงานของพนักงาน</h3>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="color: #1976d2; font-weight: 600; margin-right: 10px;">เรียงตามวันที่:</label>
+                <button type="button" class="btn btn-small" onclick="sortStaffWorkByDate('asc')">น้อยไปมาก</button>
+                <button type="button" class="btn btn-small" onclick="sortStaffWorkByDate('desc')">มากไปน้อย</button>
+            </div>
+            
+            <div id="staffWorkList"></div>
+        </div>
+
+        <!-- หน้า Management -->
+        <div class="tab-content" id="tab-2">
+            <h2>📊 Management - เปรียบเทียบพนักงาน</h2>
+            
+            <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #4caf50;">
+                <p style="margin: 0; color: #2e7d32;"><strong>💡 คำอธิบาย:</strong> แสดงข้อมูลเปรียบเทียบความคืบหน้าของพนักงานแต่ละคน</p>
+            </div>
+            
+            <button type="button" class="btn" onclick="loadManagementData()">🔄 รีเฟรชข้อมูล</button>
+            
+            <div id="managementContent"></div>
+        </div>
+
+        <!-- หน้า Dashboard -->
+        <div class="tab-content" id="tab-3">
+            <h2>📈 Dashboard สรุปผล</h2>
+            
+            <button type="button" class="btn" onclick="loadDashboard()">🔄 รีเฟรชข้อมูล</button>
+            
+            <div class="dashboard-grid" id="dashboardCards"></div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <h3 style="color: #1976d2; margin-bottom: 15px;">📊 ชั่วโมงการทำงานของพนักงาน</h3>
+                    <div id="staffHoursChart" class="bar-chart"></div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 style="color: #1976d2; margin-bottom: 15px;">💸 สัดส่วนค่าใช้จ่ายพนักงาน</h3>
+                    <div class="pie-chart">
+                        <svg class="donut-chart" viewBox="0 0 100 100" id="staffCostPieChart"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="color: #1976d2; margin-bottom: 15px;">🏆 Top 3 ตำแหน่งที่ทำงานมากที่สุด</h3>
+                <div id="topStaffWork"></div>
+            </div>
+
+            <h3 style="color: #1976d2; margin-bottom: 15px;">💰 สรุปงบประมาณ</h3>
+            <div class="budget-summary" id="dashboardBudget"></div>
+
+            <h3 style="color: #1976d2; margin-top: 30px; margin-bottom: 15px;">📋 สรุปโปรเจกต์</h3>
+            <div id="dashboardProjects"></div>
+        </div>
+    </div>
+
+    <script>
+        let projectData = {
+            project: {},
+            tasks: [],
+            staffWork: []
+        };
+
+        let currentTaskStaff = [];
+        let editingTaskId = null;
+        let editingStaffWorkId = null;
+        let staffWorkSortOrder = 'asc';
+
+        function loadData() {
+            const saved = localStorage.getItem('projectBudgetData');
+            if (saved) {
+                projectData = JSON.parse(saved);
+                updateUI();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('projectBudgetData', JSON.stringify(projectData));
+        }
+
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+
+            if (index === 2) loadManagementData();
+            if (index === 3) loadDashboard();
+        }
+
+        function showImportExportMenu() {
+            document.getElementById('importExportModal').style.display = 'flex';
+        }
+
+        function closeImportExportMenu() {
+            document.getElementById('importExportModal').style.display = 'none';
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(projectData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 10);
+            link.download = `project-budget_${dateStr}.json`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('✅ ส่งออกข้อมูลเรียบร้อย!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (confirm('⚠️ นำเข้าข้อมูลจะแทนที่ข้อมูลเดิม ต้องการดำเนินการต่อหรือไม่?')) {
+                        projectData = importedData;
+                        saveData();
+                        updateUI();
+                        alert('✅ นำเข้าข้อมูลเรียบร้อย!');
+                    }
+                } catch (error) {
+                    alert('❌ ไฟล์ JSON ไม่ถูกต้อง!');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function calculateBudget() {
+            const clientBudget = parseFloat(document.getElementById('clientBudget').value) || 0;
+            const profitPercent = parseFloat(document.getElementById('profitPercent').value) || 0;
+            const negotiatePercent = parseFloat(document.getElementById('negotiatePercent').value) || 0;
+
+            const profitAmount = clientBudget * (profitPercent / 100);
+            const negotiateAmount = clientBudget * (negotiatePercent / 100);
+            const realBudget = clientBudget - profitAmount - negotiateAmount;
+
+            document.getElementById('displayClientBudget').textContent = clientBudget.toLocaleString() + ' บาท';
+            document.getElementById('displayProfit').textContent = profitAmount.toLocaleString() + ' บาท';
+            document.getElementById('displayNegotiate').textContent = negotiateAmount.toLocaleString() + ' บาท';
+            document.getElementById('displayRealBudget').textContent = realBudget.toLocaleString() + ' บาท';
+        }
+
+        function calculateProjectHoursFromDates() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                
+                if (end >= start) {
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    const hours = diffDays * 8;
+                    document.getElementById('totalHours').value = hours;
+                } else {
+                    alert('วันที่เสร็จงานต้องมากกว่าหรือเท่ากับวันที่เริ่มงาน');
+                }
+            }
+        }
+
+        function saveProject() {
+            projectData.project = {
+                name: document.getElementById('projectName').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                totalHours: parseFloat(document.getElementById('totalHours').value) || 0,
+                clientBudget: parseFloat(document.getElementById('clientBudget').value) || 0,
+                profitPercent: parseFloat(document.getElementById('profitPercent').value) || 0,
+                negotiatePercent: parseFloat(document.getElementById('negotiatePercent').value) || 0
+            };
+            
+            saveData();
+            alert('✅ บันทึกโปรเจกต์เรียบร้อย');
+        }
+
+        document.getElementById('staffPosition').addEventListener('change', function() {
+            const customInput = document.getElementById('staffPositionCustom');
+            customInput.style.display = this.value === 'other' ? 'block' : 'none';
+        });
+
+        function addStaffToTask() {
+            try {
+                const nameInput = document.getElementById('staffName');
+                const positionSelect = document.getElementById('staffPosition');
+                const customInput = document.getElementById('staffPositionCustom');
+                
+                if (!nameInput || !positionSelect) {
+                    return;
+                }
+                
+                const name = nameInput.value.trim();
+                let position = positionSelect.value === 'other' ? customInput.value.trim() : positionSelect.value;
+                
+                if (!name) {
+                    alert('กรุณากรอกชื่อพนักงาน');
+                    return;
+                }
+                
+                if (!position) {
+                    alert('กรุณาเลือกหรือระบุตำแหน่ง');
+                    return;
+                }
+                
+                if (currentTaskStaff.some(s => s.name === name)) {
+                    alert('มีพนักงานคนนี้ในรายการแล้ว');
+                    return;
+                }
+                
+                currentTaskStaff.push({ name, position });
+                updateTaskStaffList();
+                
+                nameInput.value = '';
+                positionSelect.value = 'Project Manager';
+                customInput.value = '';
+                customInput.style.display = 'none';
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        function updateTaskStaffList() {
+            try {
+                const listDiv = document.getElementById('taskStaffList');
+                const itemsDiv = document.getElementById('taskStaffItems');
+                
+                if (!listDiv || !itemsDiv) {
+                    return;
+                }
+                
+                if (currentTaskStaff.length === 0) {
+                    listDiv.style.display = 'none';
+                    return;
+                }
+                
+                listDiv.style.display = 'block';
+                itemsDiv.innerHTML = '';
+                
+                currentTaskStaff.forEach((staff, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'staff-item';
+                    item.innerHTML = `
+                        <div><strong>${staff.name}</strong> - ${staff.position}</div>
+                        <button type="button" class="btn btn-danger btn-small" onclick="removeStaffFromTask(${index})">ลบ</button>
+                    `;
+                    itemsDiv.appendChild(item);
+                });
+            } catch (error) {
+                // Silent error handling
+            }
+        }
+
+        function removeStaffFromTask(index) {
+            try {
+                if (index >= 0 && index < currentTaskStaff.length) {
+                    currentTaskStaff.splice(index, 1);
+                    updateTaskStaffList();
+                }
+            } catch (error) {
+                // Silent error handling
+            }
+        }
+
+        function saveTask() {
+            const detail = document.getElementById('taskDetail').value.trim();
+            
+            if (!detail) {
+                alert('กรุณากรอกรายละเอียด Task');
+                return;
+            }
+            
+            if (currentTaskStaff.length === 0) {
+                alert('กรุณาเพิ่มพนักงานอย่างน้อย 1 คน');
+                return;
+            }
+            
+            const task = {
+                id: editingTaskId || Date.now(),
+                projectName: document.getElementById('projectName').value || '',
+                detail: detail,
+                priority: parseInt(document.getElementById('taskPriority').value) || 5,
+                staff: [...currentTaskStaff],
+                manday: parseFloat(document.getElementById('taskManday').value) || 0,
+                mandayUnit: document.getElementById('taskMandayUnit').value,
+                price: parseFloat(document.getElementById('taskPrice').value) || 0
+            };
+            
+            if (editingTaskId) {
+                const index = projectData.tasks.findIndex(t => t.id === editingTaskId);
+                if (index !== -1) {
+                    projectData.tasks[index] = task;
+                }
+                editingTaskId = null;
+                alert('✅ แก้ไข Task เรียบร้อย');
+            } else {
+                projectData.tasks.push(task);
+                alert('✅ เพิ่ม Task เรียบร้อย');
+            }
+            
+            saveData();
+            updateTasksList();
+            updateStaffList();
+            calculateTotals();
+            clearTaskForm();
+        }
+
+        function clearTaskForm() {
+            document.getElementById('taskDetail').value = '';
+            document.getElementById('taskPriority').value = '5';
+            document.getElementById('taskManday').value = '';
+            document.getElementById('taskPrice').value = '';
+            currentTaskStaff = [];
+            updateTaskStaffList();
+            editingTaskId = null;
+        }
+
+        function updateTasksList() {
+            const container = document.getElementById('tasksList');
+            container.innerHTML = '';
+            
+            if (projectData.tasks.length === 0) {
+                container.innerHTML = '<p style="color: #666;">ยังไม่มี Task</p>';
+                return;
+            }
+            
+            projectData.tasks.forEach(task => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                const staffArray = Array.isArray(task.staff) ? task.staff : [];
+                const staffList = staffArray.length > 0 
+                    ? staffArray.map(s => `${s.name} (${s.position})`).join(', ')
+                    : 'ไม่มีพนักงาน';
+                
+                card.innerHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <strong style="color: #1976d2; font-size: 16px;">${task.detail}</strong>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <strong>Priority:</strong> ${task.priority} | 
+                        <strong>ประเมิน:</strong> ${task.manday} ${task.mandayUnit} | 
+                        <strong>ราคา:</strong> ${task.price.toLocaleString()} บาท
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <strong>พนักงาน:</strong> ${staffList}
+                    </div>
+                    <div>
+                        <button class="btn btn-small" type="button" onclick="editTask(${task.id})">✏️ แก้ไข</button>
+                        <button class="btn btn-danger btn-small" type="button" onclick="deleteTask(${task.id})">🗑️ ลบ</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function editTask(id) {
+            const task = projectData.tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            editingTaskId = id;
+            
+            document.getElementById('taskDetail').value = task.detail;
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskManday').value = task.manday;
+            document.getElementById('taskMandayUnit').value = task.mandayUnit;
+            document.getElementById('taskPrice').value = task.price;
+            
+            currentTaskStaff = Array.isArray(task.staff) ? [...task.staff] : [];
+            updateTaskStaffList();
+            
+            window.scrollTo(0, 0);
+            alert('กรุณาแก้ไขข้อมูล แล้วกดปุ่ม "💾 บันทึก Task"');
+        }
+
+        function deleteTask(id) {
+            if (confirm('⚠️ คุณแน่ใจหรือไม่ที่จะลบ Task นี้?')) {
+                projectData.tasks = projectData.tasks.filter(t => t.id !== id);
+                saveData();
+                updateTasksList();
+                calculateTotals();
+                updateStaffList();
+                alert('✅ ลบ Task เรียบร้อยแล้ว');
+            }
+        }
+
+        function calculateTotals() {
+            let totalPrice = 0;
+            let totalHours = 0;
+            
+            projectData.tasks.forEach(task => {
+                totalPrice += task.price;
+                
+                let hours = parseFloat(task.manday) || 0;
+                if (task.mandayUnit === 'days') hours *= 8;
+                if (task.mandayUnit === 'months') hours *= 240;
+                totalHours += hours;
+            });
+            
+            const totalDays = (totalHours / 8).toFixed(2);
+            
+            document.getElementById('totalTaskPrice').textContent = totalPrice.toLocaleString() + ' บาท';
+            document.getElementById('totalManday').textContent = totalHours.toFixed(2) + ' ชม. (' + totalDays + ' วัน)';
+        }
+
+        function updateStaffList() {
+            const staffList = document.getElementById('staffList');
+            const staffSelect = document.getElementById('staffNameSelect');
+            
+            const uniqueStaff = new Set();
+            
+            projectData.tasks.forEach(task => {
+                if (task.staff && Array.isArray(task.staff)) {
+                    task.staff.forEach(s => {
+                        if (s && s.name) {
+                            uniqueStaff.add(s.name);
+                        }
+                    });
+                }
+            });
+            
+            if (staffList) staffList.innerHTML = '';
+            if (staffSelect) {
+                staffSelect.innerHTML = '<option value="">-- เลือกพนักงาน --</option>';
+                
+                [...uniqueStaff].sort().forEach(name => {
+                    if (staffList) {
+                        const option = document.createElement('option');
+                        option.value = name;
+                        staffList.appendChild(option);
+                    }
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = name;
+                    option2.textContent = name;
+                    staffSelect.appendChild(option2);
+                });
+            }
+        }
+
+        function loadStaffTasksForSelected() {
+            const staffName = document.getElementById('staffNameSelect').value;
+            const taskSelect = document.getElementById('staffTaskSelect');
+            const searchInput = document.getElementById('staffTaskSearch');
+            
+            if (!taskSelect) return;
+            
+            if (searchInput) searchInput.value = '';
+            taskSelect.innerHTML = '<option value="">-- เลือก Task --</option>';
+            
+            if (!staffName) {
+                projectData.tasks.forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task.id;
+                    option.textContent = task.detail.substring(0, 80) + (task.detail.length > 80 ? '...' : '');
+                    taskSelect.appendChild(option);
+                });
+                return;
+            }
+            
+            const staffTasks = projectData.tasks.filter(task => {
+                if (!task.staff || !Array.isArray(task.staff)) return false;
+                return task.staff.some(s => s && s.name === staffName);
+            });
+            
+            if (staffTasks.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = '-- ไม่มี Task ของพนักงานคนนี้ --';
+                option.disabled = true;
+                taskSelect.appendChild(option);
+            } else {
+                staffTasks.forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task.id;
+                    option.textContent = task.detail.substring(0, 80) + (task.detail.length > 80 ? '...' : '');
+                    taskSelect.appendChild(option);
+                });
+            }
+            
+            loadStaffTasks();
+        }
+
+        function filterTasksForStaff() {
+            const staffName = document.getElementById('staffNameSelect').value;
+            const searchInput = document.getElementById('staffTaskSearch');
+            const taskSelect = document.getElementById('staffTaskSelect');
+            
+            if (!searchInput || !taskSelect) return;
+            
+            const searchTerm = searchInput.value.toLowerCase();
+            taskSelect.innerHTML = '<option value="">-- เลือก Task --</option>';
+            
+            let tasksToShow = projectData.tasks;
+            
+            if (staffName) {
+                tasksToShow = tasksToShow.filter(task => {
+                    if (!task.staff || !Array.isArray(task.staff)) return false;
+                    return task.staff.some(s => s && s.name === staffName);
+                });
+            }
+            
+            if (searchTerm) {
+                tasksToShow = tasksToShow.filter(task => 
+                    task.detail && task.detail.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (tasksToShow.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = '-- ไม่พบ Task --';
+                option.disabled = true;
+                taskSelect.appendChild(option);
+            } else {
+                tasksToShow.forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task.id;
+                    option.textContent = task.detail.substring(0, 80) + (task.detail.length > 80 ? '...' : '');
+                    taskSelect.appendChild(option);
+                });
+            }
+        }
+
+        function calculateStaffDays() {
+            const hours = parseFloat(document.getElementById('staffHours').value) || 0;
+            const hoursPerDay = parseFloat(document.getElementById('staffHoursPerDay').value) || 8;
+            const days = (hours / hoursPerDay).toFixed(2);
+            document.getElementById('staffDays').value = days + ' วัน';
+        }
+
+        function addStaffWork() {
+            const staffName = document.getElementById('staffNameSelect').value;
+            const taskSelect = document.getElementById('staffTaskSelect');
+            
+            if (!staffName) {
+                alert('กรุณาเลือกพนักงาน');
+                return;
+            }
+            
+            if (!taskSelect.value) {
+                alert('กรุณาเลือก Task');
+                return;
+            }
+            
+            const taskId = parseInt(taskSelect.value);
+            const task = projectData.tasks.find(t => t.id === taskId);
+            
+            const work = {
+                id: Date.now(),
+                date: document.getElementById('staffDate').value,
+                staffName: staffName,
+                project: task ? task.projectName : '',
+                task: task ? task.detail : '',
+                hours: parseFloat(document.getElementById('staffHours').value) || 0,
+                days: parseFloat(document.getElementById('staffDays').value) || 0,
+                cost: parseFloat(document.getElementById('staffCost').value) || 0,
+                status: document.getElementById('staffStatus').value,
+                taskId: taskId
+            };
+            
+            if (!work.hours) {
+                alert('กรุณากรอกชั่วโมงที่ทำ');
+                return;
+            }
+            
+            projectData.staffWork.push(work);
+            
+            saveData();
+            loadStaffTasks();
+            clearStaffInputs();
+            alert('✅ บันทึกเรียบร้อย');
+        }
+
+        function saveStaffEdit() {
+            const staffName = document.getElementById('staffNameSelect').value;
+            const taskSelect = document.getElementById('staffTaskSelect');
+            
+            if (!staffName) {
+                alert('กรุณาเลือกพนักงาน');
+                return;
+            }
+            
+            if (!taskSelect.value) {
+                alert('กรุณาเลือก Task');
+                return;
+            }
+            
+            if (!editingStaffWorkId) return;
+            
+            const taskId = parseInt(taskSelect.value);
+            const task = projectData.tasks.find(t => t.id === taskId);
+            
+            const work = {
+                id: editingStaffWorkId,
+                date: document.getElementById('staffDate').value,
+                staffName: staffName,
+                project: task ? task.projectName : '',
+                task: task ? task.detail : '',
+                hours: parseFloat(document.getElementById('staffHours').value) || 0,
+                days: parseFloat(document.getElementById('staffDays').value) || 0,
+                cost: parseFloat(document.getElementById('staffCost').value) || 0,
+                status: document.getElementById('staffStatus').value,
+                taskId: taskId
+            };
+            
+            if (!work.hours) {
+                alert('กรุณากรอกชั่วโมงที่ทำ');
+                return;
+            }
+            
+            const index = projectData.staffWork.findIndex(w => w.id === editingStaffWorkId);
+            if (index !== -1) {
+                projectData.staffWork[index] = work;
+            }
+            
+            editingStaffWorkId = null;
+            document.getElementById('saveStaffEditBtn').style.display = 'none';
+            document.getElementById('cancelStaffEditBtn').style.display = 'none';
+            
+            saveData();
+            loadStaffTasks();
+            clearStaffInputs();
+            alert('✅ แก้ไขเรียบร้อย');
+        }
+
+        function cancelStaffEdit() {
+            editingStaffWorkId = null;
+            document.getElementById('saveStaffEditBtn').style.display = 'none';
+            document.getElementById('cancelStaffEditBtn').style.display = 'none';
+            clearStaffInputs();
+        }
+
+        function clearStaffInputs() {
+            editingStaffWorkId = null;
+            
+            const dateInput = document.getElementById('staffDate');
+            if (dateInput) dateInput.valueAsDate = new Date();
+            
+            const searchInput = document.getElementById('staffTaskSearch');
+            const taskSelect = document.getElementById('staffTaskSelect');
+            const hoursInput = document.getElementById('staffHours');
+            const daysInput = document.getElementById('staffDays');
+            const costInput = document.getElementById('staffCost');
+            const statusSelect = document.getElementById('staffStatus');
+            
+            if (searchInput) searchInput.value = '';
+            if (taskSelect) taskSelect.value = '';
+            if (hoursInput) hoursInput.value = '';
+            if (daysInput) daysInput.value = '';
+            if (costInput) costInput.value = '';
+            if (statusSelect) statusSelect.value = 'Not Started';
+            
+            const saveBtn = document.getElementById('saveStaffEditBtn');
+            const cancelBtn = document.getElementById('cancelStaffEditBtn');
+            if (saveBtn) saveBtn.style.display = 'none';
+            if (cancelBtn) cancelBtn.style.display = 'none';
+        }
+
+        function sortStaffWorkByDate(order) {
+            staffWorkSortOrder = order;
+            loadStaffTasks();
+        }
+
+        function loadStaffTasks() {
+            const staffName = document.getElementById('staffNameSelect').value;
+            const list = document.getElementById('staffWorkList');
+            list.innerHTML = '';
+            
+            if (!staffName) return;
+            
+            let staffTasks = projectData.staffWork.filter(w => w.staffName === staffName);
+            
+            staffTasks.sort((a, b) => {
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                return staffWorkSortOrder === 'asc' ? dateA - dateB : dateB - dateA;
+            });
+            
+            if (staffTasks.length === 0) {
+                list.innerHTML = '<p style="color: #666;">ยังไม่มีงานของพนักงานคนนี้</p>';
+                return;
+            }
+            
+            const totalHours = staffTasks.reduce((sum, work) => sum + (work.hours || 0), 0);
+            const totalDays = (totalHours / 8).toFixed(2);
+            const totalCost = staffTasks.reduce((sum, work) => sum + (work.cost || 0), 0);
+            
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'card';
+            summaryDiv.style.background = 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)';
+            summaryDiv.innerHTML = `
+                <h3 style="color: #2e7d32; margin-bottom: 10px;">📊 สรุป: ${staffName}</h3>
+                <div class="grid-3">
+                    <div><strong>ชั่วโมงรวม:</strong> ${totalHours.toFixed(2)} ชม.</div>
+                    <div><strong>วัน:</strong> ${totalDays} วัน</div>
+                    <div style="color: #d32f2f;"><strong>💰 งบประมาณรวม:</strong> ${totalCost.toLocaleString()} บาท</div>
+                </div>
+            `;
+            list.appendChild(summaryDiv);
+            
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>Task</th>
+                        <th>ชั่วโมง</th>
+                        <th>วัน</th>
+                        <th>งบประมาณ (บาท)</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="staffTableBody"></tbody>
+            `;
+            list.appendChild(table);
+            
+            const tbody = document.getElementById('staffTableBody');
+            
+            staffTasks.forEach(work => {
+                const statusClass = work.status.toLowerCase().replace(' ', '');
+                const days = (work.hours / 8).toFixed(2);
+                const cost = work.cost || 0;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${work.date}</td>
+                    <td>${work.task}</td>
+                    <td>${work.hours}</td>
+                    <td>${days}</td>
+                    <td style="color: #d32f2f; font-weight: bold;">${cost.toLocaleString()}</td>
+                    <td><span class="status-badge status-${statusClass}">${work.status}</span></td>
+                    <td>
+                        <button class="btn btn-small" type="button" onclick="editStaffWork(${work.id})">✏️</button>
+                        <button class="btn btn-danger btn-small" type="button" onclick="deleteStaffWork(${work.id})">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function viewAllStaff() {
+            const list = document.getElementById('staffWorkList');
+            list.innerHTML = '';
+            
+            const staffSelect = document.getElementById('staffNameSelect');
+            if (staffSelect) staffSelect.value = '';
+            
+            let staffTasks = projectData.staffWork;
+            
+            staffTasks.sort((a, b) => {
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                return staffWorkSortOrder === 'asc' ? dateA - dateB : dateB - dateA;
+            });
+            
+            if (staffTasks.length === 0) {
+                list.innerHTML = '<p style="color: #666;">ยังไม่มีงานของพนักงาน</p>';
+                return;
+            }
+            
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>พนักงาน</th>
+                        <th>Task</th>
+                        <th>ชั่วโมง</th>
+                        <th>วัน</th>
+                        <th>งบประมาณ (บาท)</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="staffTableBody"></tbody>
+            `;
+            list.appendChild(table);
+            
+            const tbody = document.getElementById('staffTableBody');
+            
+            staffTasks.forEach(work => {
+                const statusClass = work.status.toLowerCase().replace(' ', '');
+                const days = (work.hours / 8).toFixed(2);
+                const cost = work.cost || 0;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${work.date}</td>
+                    <td>${work.staffName}</td>
+                    <td>${work.task}</td>
+                    <td>${work.hours}</td>
+                    <td>${days}</td>
+                    <td style="color: #d32f2f; font-weight: bold;">${cost.toLocaleString()}</td>
+                    <td><span class="status-badge status-${statusClass}">${work.status}</span></td>
+                    <td>
+                        <button class="btn btn-small" type="button" onclick="editStaffWork(${work.id})">✏️</button>
+                        <button class="btn btn-danger btn-small" type="button" onclick="deleteStaffWork(${work.id})">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editStaffWork(id) {
+            const work = projectData.staffWork.find(w => w.id === id);
+            if (!work) return;
+            
+            editingStaffWorkId = id;
+            
+            document.getElementById('staffDate').value = work.date;
+            document.getElementById('staffNameSelect').value = work.staffName;
+            
+            if (work.taskId) {
+                document.getElementById('staffTaskSelect').value = work.taskId;
+            }
+            
+            document.getElementById('staffHours').value = work.hours;
+            document.getElementById('staffDays').value = work.days.toFixed(2) + ' วัน';
+            document.getElementById('staffCost').value = work.cost || 0;
+            document.getElementById('staffStatus').value = work.status;
+            
+            document.getElementById('saveStaffEditBtn').style.display = 'inline-block';
+            document.getElementById('cancelStaffEditBtn').style.display = 'inline-block';
+            
+            window.scrollTo(0, 0);
+        }
+
+        function deleteStaffWork(id) {
+            if (confirm('⚠️ คุณแน่ใจหรือไม่ที่จะลบรายการนี้?')) {
+                projectData.staffWork = projectData.staffWork.filter(w => w.id !== id);
+                saveData();
+                
+                const staffName = document.getElementById('staffNameSelect').value;
+                if (staffName) {
+                    loadStaffTasks();
+                } else {
+                    viewAllStaff();
+                }
+                
+                alert('✅ ลบรายการเรียบร้อยแล้ว');
+            }
+        }
+
+        function loadManagementData() {
+            const container = document.getElementById('managementContent');
+            container.innerHTML = '';
+            
+            const projectDefinedHours = projectData.project.totalHours || 0;
+            
+            if (projectDefinedHours === 0) {
+                container.innerHTML = `
+                    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #ffc107;">
+                        <p style="margin: 0; color: #856404;"><strong>⚠️ คำเตือน:</strong> กรุณากำหนดชั่วโมงรวมของโปรเจกต์ที่หน้าแรก</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const staffData = {};
+            projectData.staffWork.forEach(work => {
+                if (!staffData[work.staffName]) {
+                    staffData[work.staffName] = { 
+                        hours: 0, 
+                        tasks: new Set(),
+                        cost: 0
+                    };
+                }
+                staffData[work.staffName].hours += (work.hours || 0);
+                staffData[work.staffName].cost += (work.cost || 0);
+                staffData[work.staffName].tasks.add(work.task);
+            });
+            
+            if (Object.keys(staffData).length === 0) {
+                container.innerHTML = '<p style="color: #666; margin-top: 20px;">ยังไม่มีข้อมูลพนักงาน</p>';
+                return;
+            }
+            
+            const sortedStaff = Object.entries(staffData).sort((a, b) => b[1].cost - a[1].cost);
+            
+            const comparisonDiv = document.createElement('div');
+            comparisonDiv.className = 'staff-comparison';
+            
+            sortedStaff.forEach(([name, data]) => {
+                const days = (data.hours / 8).toFixed(2);
+                const percentage = ((data.hours / projectDefinedHours) * 100).toFixed(2);
+                
+                const card = document.createElement('div');
+                card.className = 'staff-card';
+                card.innerHTML = `
+                    <h4>👤 ${name}</h4>
+                    <div class="stat-row">
+                        <span>ชั่วโมงทำงาน:</span>
+                        <strong>${data.hours.toFixed(2)} ชม.</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>วัน:</span>
+                        <strong>${days} วัน</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>จำนวน Tasks:</span>
+                        <strong>${data.tasks.size}</strong>
+                    </div>
+                    <div class="stat-row" style="border-top: 2px solid #2196f3; padding-top: 8px; margin-top: 8px;">
+                        <span style="color: #d32f2f;">💰 งบประมาณใช้ไป:</span>
+                        <strong style="color: #d32f2f; font-size: 18px;">${data.cost.toLocaleString()} บาท</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>ความคืบหน้า:</span>
+                        <strong>${percentage}%</strong>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(percentage, 100)}%">
+                                ${percentage}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                comparisonDiv.appendChild(card);
+            });
+            
+            container.appendChild(comparisonDiv);
+        }
+
+        function loadDashboard() {
+            try {
+                const cardsDiv = document.getElementById('dashboardCards');
+                const budgetDiv = document.getElementById('dashboardBudget');
+                const projectsDiv = document.getElementById('dashboardProjects');
+                
+                if (!cardsDiv || !budgetDiv || !projectsDiv) {
+                    return;
+                }
+                
+                const totalTasks = projectData.tasks.length;
+                const uniqueStaff = new Set();
+                projectData.tasks.forEach(task => {
+                    if (task.staff && Array.isArray(task.staff)) {
+                        task.staff.forEach(s => uniqueStaff.add(s.name));
+                    }
+                });
+                const totalStaff = uniqueStaff.size;
+                
+                let totalStaffCost = 0;
+                let totalWorkedHours = 0;
+                projectData.staffWork.forEach(work => {
+                    totalStaffCost += (work.cost || 0);
+                    totalWorkedHours += (work.hours || 0);
+                });
+                
+                const totalWorkedDays = (totalWorkedHours / 8).toFixed(2);
+                const burnRate = totalWorkedHours > 0 ? (totalStaffCost / totalWorkedHours) : 0;
+                
+                // คำนวณความเสี่ยงงบประมาณ
+                let riskLevel = 'ไม่มีข้อมูล';
+                let riskColor = '#9e9e9e';
+                let riskColorDark = '#757575';
+                let riskIcon = '⚪';
+                let riskPercent = '0';
+                
+                const startDate = projectData.project.startDate;
+                const endDate = projectData.project.endDate;
+                const clientBudget = projectData.project.clientBudget || 0;
+                const profitPercent = projectData.project.profitPercent || 0;
+                const negotiatePercent = projectData.project.negotiatePercent || 0;
+                
+                if (startDate && endDate && clientBudget > 0) {
+                    const profitAmount = clientBudget * (profitPercent / 100);
+                    const negotiateAmount = clientBudget * (negotiatePercent / 100);
+                    const realBudget = clientBudget - profitAmount - negotiateAmount;
+                    
+                    const budgetUsedPercent = realBudget > 0 ? (totalStaffCost / realBudget) * 100 : 0;
+                    
+                    const today = new Date();
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    
+                    const totalDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+                    const elapsedDays = Math.ceil((today - start) / (1000 * 60 * 60 * 24));
+                    const timeElapsedPercent = totalDays > 0 ? (elapsedDays / totalDays) * 100 : 0;
+                    
+                    const difference = budgetUsedPercent - timeElapsedPercent;
+                    
+                    if (budgetUsedPercent > 100) {
+                        riskLevel = 'วิกฤต';
+                        riskColor = '#f44336';
+                        riskColorDark = '#d32f2f';
+                        riskIcon = '🔴';
+                        riskPercent = budgetUsedPercent.toFixed(1);
+                    } else if (difference > 10) {
+                        riskLevel = 'วิกฤต';
+                        riskColor = '#f44336';
+                        riskColorDark = '#d32f2f';
+                        riskIcon = '🔴';
+                        riskPercent = budgetUsedPercent.toFixed(1);
+                    } else if (difference > -10 && difference <= 10) {
+                        riskLevel = 'เสี่ยง';
+                        riskColor = '#ff9800';
+                        riskColorDark = '#f57c00';
+                        riskIcon = '🟡';
+                        riskPercent = budgetUsedPercent.toFixed(1);
+                    } else {
+                        riskLevel = 'ปกติ';
+                        riskColor = '#4caf50';
+                        riskColorDark = '#388e3c';
+                        riskIcon = '🟢';
+                        riskPercent = budgetUsedPercent.toFixed(1);
+                    }
+                }
+                
+                cardsDiv.innerHTML = `
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, ${riskColor}, ${riskColorDark});">
+                        <h3>${riskIcon} ความเสี่ยง</h3>
+                        <div class="value">${riskLevel}</div>
+                        <small>${riskPercent}%</small>
+                    </div>
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, #9c27b0, #7b1fa2);">
+                        <h3>📋 จำนวน Tasks</h3>
+                        <div class="value">${totalTasks}</div>
+                    </div>
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, #4caf50, #388e3c);">
+                        <h3>👥 จำนวนพนักงาน</h3>
+                        <div class="value">${totalStaff}</div>
+                    </div>
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, #ff9800, #f57c00);">
+                        <h3>💰 ค่าใช้จ่ายบุคลากร</h3>
+                        <div class="value">${totalStaffCost.toLocaleString()}</div>
+                        <small>บาท</small>
+                    </div>
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, #f44336, #d32f2f);">
+                        <h3>🔥 Burn Rate</h3>
+                        <div class="value">${burnRate > 0 ? Math.round(burnRate).toLocaleString() : '0'}</div>
+                        <small>บาท/ชั่วโมง</small>
+                    </div>
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, #2196f3, #1976d2);">
+                        <h3>📅 จำนวนวัน</h3>
+                        <div class="value">${totalWorkedDays}</div>
+                        <small>วัน</small>
+                    </div>
+                    <div class="dashboard-card" style="background: linear-gradient(135deg, #00bcd4, #0097a7);">
+                        <h3>⏱️ ชั่วโมงรวม</h3>
+                        <div class="value">${totalWorkedHours.toFixed(1)}</div>
+                        <small>ชั่วโมง</small>
+                    </div>
+                `;
+                
+                createStaffHoursChart();
+                createStaffCostPieChart();
+                createTopStaffWorkList();
+                
+                const profitAmount = clientBudget * (profitPercent / 100);
+                const negotiateAmount = clientBudget * (negotiatePercent / 100);
+                const realBudget = clientBudget - profitAmount - negotiateAmount;
+                
+                const remaining = realBudget - totalStaffCost;
+                
+                budgetDiv.innerHTML = `
+                    <div class="budget-row">
+                        <span>งบจากลูกค้า:</span>
+                        <span>${clientBudget.toLocaleString()} บาท</span>
+                    </div>
+                    <div class="budget-row">
+                        <span>หักกำไร (${profitPercent}%):</span>
+                        <span>${profitAmount.toLocaleString()} บาท</span>
+                    </div>
+                    <div class="budget-row">
+                        <span>ค่าใช้จ่ายอื่น ๆ (${negotiatePercent}%):</span>
+                        <span>${negotiateAmount.toLocaleString()} บาท</span>
+                    </div>
+                    <div class="budget-row">
+                        <span>งบที่ใช้ได้จริง:</span>
+                        <span>${realBudget.toLocaleString()} บาท</span>
+                    </div>
+                    <div class="budget-row">
+                        <span>ค่าใช้จ่ายบุคลากร:</span>
+                        <span style="color: #f44336;">${totalStaffCost.toLocaleString()} บาท</span>
+                    </div>
+                    <div class="budget-row" style="color: ${remaining >= 0 ? '#2e7d32' : '#d32f2f'};">
+                        <span>งบคงเหลือ:</span>
+                        <span>${remaining.toLocaleString()} บาท</span>
+                    </div>
+                `;
+                
+                projectsDiv.innerHTML = '';
+                
+                const projectDefinedHours = projectData.project.totalHours || 0;
+                
+                if (projectDefinedHours === 0) {
+                    projectsDiv.innerHTML = `
+                        <div style="background: #fff3cd; padding: 20px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                            <p style="margin: 0; color: #856404;"><strong>⚠️ คำเตือน:</strong> กรุณากำหนดชั่วโมงรวมของโปรเจกต์ที่หน้าแรก</p>
+                        </div>
+                    `;
+                } else {
+                    const projects = {};
+                    projectData.staffWork.forEach(work => {
+                        const projectName = work.project || 'ไม่ระบุโปรเจกต์';
+                        if (!projects[projectName]) {
+                            projects[projectName] = {
+                                tasks: new Set(),
+                                totalHoursWorked: 0
+                            };
+                        }
+                        projects[projectName].tasks.add(work.task);
+                        projects[projectName].totalHoursWorked += (work.hours || 0);
+                    });
+                    
+                    if (Object.keys(projects).length === 0) {
+                        projectsDiv.innerHTML = '<p style="color: #666;">ยังไม่มีข้อมูลโปรเจกต์</p>';
+                    } else {
+                        Object.keys(projects).forEach(projectName => {
+                            const data = projects[projectName];
+                            const progressPercent = ((data.totalHoursWorked / projectDefinedHours) * 100).toFixed(2);
+                            
+                            const card = document.createElement('div');
+                            card.className = 'card';
+                            card.innerHTML = `
+                                <h3 style="color: #1976d2; margin-bottom: 10px;">${projectName}</h3>
+                                <p>Tasks: ${data.tasks.size} | ชั่วโมงที่ทำ: ${data.totalHoursWorked} ชม. | ชั่วโมงกำหนด: ${projectDefinedHours} ชม.</p>
+                                <p style="margin-top: 10px; font-weight: bold; color: #1976d2;">ความคืบหน้า: ${progressPercent}%</p>
+                                <div class="progress-bar" style="margin-top: 10px;">
+                                    <div class="progress-fill" style="width: ${Math.min(progressPercent, 100)}%">
+                                        ${progressPercent}%
+                                    </div>
+                                </div>
+                            `;
+                            projectsDiv.appendChild(card);
+                        });
+                    }
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาดในการโหลด Dashboard: ' + error.message);
+            }
+        }
+
+        function createStaffHoursChart() {
+            try {
+                const chartDiv = document.getElementById('staffHoursChart');
+                if (!chartDiv) {
+                    return;
+                }
+                
+                chartDiv.innerHTML = '';
+                
+                const staffData = {};
+                projectData.staffWork.forEach(work => {
+                    if (!staffData[work.staffName]) {
+                        staffData[work.staffName] = {
+                            hours: 0,
+                            cost: 0,
+                            tasks: new Set()
+                        };
+                    }
+                    staffData[work.staffName].hours += (work.hours || 0);
+                    staffData[work.staffName].cost += (work.cost || 0);
+                    staffData[work.staffName].tasks.add(work.task);
+                });
+                
+                if (Object.keys(staffData).length === 0) {
+                    chartDiv.innerHTML = '<p style="text-align: center; color: #666; padding: 50px;">ยังไม่มีข้อมูลชั่วโมงการทำงาน</p>';
+                    return;
+                }
+                
+                const sortedStaff = Object.entries(staffData).sort((a, b) => b[1].hours - a[1].hours);
+                const maxHours = sortedStaff[0][1].hours;
+                
+                sortedStaff.forEach(([name, data]) => {
+                    const bar = document.createElement('div');
+                    bar.className = 'bar';
+                    const height = maxHours > 0 ? (data.hours / maxHours) * 100 : 0;
+                    bar.style.height = height + '%';
+                    
+                    const days = (data.hours / 8).toFixed(1);
+                    
+                    bar.innerHTML = `
+                        <div class="bar-value">${data.hours.toFixed(1)} ชม.</div>
+                        <div class="bar-label">${name}</div>
+                    `;
+                    
+                    bar.title = `${name}\nชั่วโมง: ${data.hours.toFixed(1)} ชม.\nวัน: ${days} วัน\nงบประมาณ: ${data.cost.toLocaleString()} บาท\nจำนวน Tasks: ${data.tasks.size}`;
+                    
+                    chartDiv.appendChild(bar);
+                });
+            } catch (error) {
+                const chartDiv = document.getElementById('staffHoursChart');
+                if (chartDiv) {
+                    chartDiv.innerHTML = '<p style="text-align: center; color: #f44336;">เกิดข้อผิดพลาดในการสร้างกราฟ</p>';
+                }
+            }
+        }
+
+        function createStaffCostPieChart() {
+            try {
+                const svg = document.getElementById('staffCostPieChart');
+                
+                if (!svg) {
+                    return;
+                }
+                
+                svg.innerHTML = '';
+                
+                const staffData = {};
+                projectData.staffWork.forEach(work => {
+                    if (!staffData[work.staffName]) {
+                        staffData[work.staffName] = 0;
+                    }
+                    staffData[work.staffName] += (work.cost || 0);
+                });
+                
+                if (Object.keys(staffData).length === 0) {
+                    svg.innerHTML = '<text x="50" y="50" text-anchor="middle" fill="#666" font-size="4">ยังไม่มีข้อมูลค่าใช้จ่าย</text>';
+                    return;
+                }
+                
+                const sortedData = Object.entries(staffData)
+                    .filter(([_, cost]) => cost > 0)
+                    .sort((a, b) => b[1] - a[1]);
+                
+                if (sortedData.length === 0) {
+                    svg.innerHTML = '<text x="50" y="50" text-anchor="middle" fill="#666" font-size="4">ยังไม่มีค่าใช้จ่าย</text>';
+                    return;
+                }
+                
+                const total = sortedData.reduce((sum, [_, cost]) => sum + cost, 0);
+                
+                const colors = [
+                    '#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5',
+                    '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50',
+                    '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800'
+                ];
+                
+                let currentAngle = -90;
+                const radius = 35;
+                const innerRadius = 20;
+                
+                sortedData.forEach(([name, cost], index) => {
+                    const percentage = (cost / total) * 100;
+                    const angle = (cost / total) * 360;
+                    const endAngle = currentAngle + angle;
+                    
+                    const x1 = 50 + radius * Math.cos(currentAngle * Math.PI / 180);
+                    const y1 = 50 + radius * Math.sin(currentAngle * Math.PI / 180);
+                    const x2 = 50 + radius * Math.cos(endAngle * Math.PI / 180);
+                    const y2 = 50 + radius * Math.sin(endAngle * Math.PI / 180);
+                    
+                    const xi1 = 50 + innerRadius * Math.cos(currentAngle * Math.PI / 180);
+                    const yi1 = 50 + innerRadius * Math.sin(currentAngle * Math.PI / 180);
+                    const xi2 = 50 + innerRadius * Math.cos(endAngle * Math.PI / 180);
+                    const yi2 = 50 + innerRadius * Math.sin(endAngle * Math.PI / 180);
+                    
+                    const largeArc = angle > 180 ? 1 : 0;
+                    
+                    const color = colors[index % colors.length];
+                    
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', `
+                        M ${x1} ${y1}
+                        A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}
+                        L ${xi2} ${yi2}
+                        A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${xi1} ${yi1}
+                        Z
+                    `);
+                    path.setAttribute('fill', color);
+                    svg.appendChild(path);
+                    
+                    const midAngle = currentAngle + (angle / 2);
+                    const labelRadius = radius + 15;
+                    const labelX = 50 + labelRadius * Math.cos(midAngle * Math.PI / 180);
+                    const labelY = 50 + labelRadius * Math.sin(midAngle * Math.PI / 180);
+                    
+                    const lineStartX = 50 + radius * Math.cos(midAngle * Math.PI / 180);
+                    const lineStartY = 50 + radius * Math.sin(midAngle * Math.PI / 180);
+                    
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', lineStartX);
+                    line.setAttribute('y1', lineStartY);
+                    line.setAttribute('x2', labelX);
+                    line.setAttribute('y2', labelY);
+                    line.setAttribute('stroke', color);
+                    line.setAttribute('stroke-width', '0.3');
+                    svg.appendChild(line);
+                    
+                    let anchor = 'middle';
+                    if (midAngle > -90 && midAngle < 90) {
+                        anchor = 'start';
+                    } else if (midAngle > 90 || midAngle < -90) {
+                        anchor = 'end';
+                    }
+                    
+                    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    bgRect.setAttribute('x', anchor === 'start' ? labelX - 1 : (anchor === 'end' ? labelX - 24 : labelX - 12.5));
+                    bgRect.setAttribute('y', labelY - 2.5);
+                    bgRect.setAttribute('width', '25');
+                    bgRect.setAttribute('height', '8');
+                    bgRect.setAttribute('fill', 'white');
+                    bgRect.setAttribute('opacity', '0.9');
+                    bgRect.setAttribute('rx', '1');
+                    svg.appendChild(bgRect);
+                    
+                    const textName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    textName.setAttribute('x', labelX);
+                    textName.setAttribute('y', labelY - 0.5);
+                    textName.setAttribute('text-anchor', anchor);
+                    textName.setAttribute('fill', color);
+                    textName.setAttribute('font-size', '3.5');
+                    textName.setAttribute('font-weight', 'bold');
+                    textName.textContent = name;
+                    svg.appendChild(textName);
+                    
+                    const textCost = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    textCost.setAttribute('x', labelX);
+                    textCost.setAttribute('y', labelY + 3);
+                    textCost.setAttribute('text-anchor', anchor);
+                    textCost.setAttribute('fill', '#111');
+                    textCost.setAttribute('font-size', '3.2');
+                    textCost.setAttribute('font-weight', 'bold');
+                    textCost.textContent = `${cost.toLocaleString()} ฿`;
+                    svg.appendChild(textCost);
+                    
+                    const textPercent = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    textPercent.setAttribute('x', labelX);
+                    textPercent.setAttribute('y', labelY + 6);
+                    textPercent.setAttribute('text-anchor', anchor);
+                    textPercent.setAttribute('fill', '#444');
+                    textPercent.setAttribute('font-size', '2.8');
+                    textPercent.setAttribute('font-weight', 'bold');
+                    textPercent.textContent = `${percentage.toFixed(1)}%`;
+                    svg.appendChild(textPercent);
+                    
+                    currentAngle = endAngle;
+                });
+            } catch (error) {
+                // Silent error
+            }
+        }
+
+        function createTopStaffWorkList() {
+            try {
+                const listDiv = document.getElementById('topStaffWork');
+                if (!listDiv) {
+                    return;
+                }
+                
+                listDiv.innerHTML = '';
+                
+                // รวมข้อมูลตามตำแหน่ง
+                const positionData = {};
+                
+                // หาตำแหน่งของพนักงานจาก Tasks
+                const staffPositions = {};
+                projectData.tasks.forEach(task => {
+                    if (task.staff && Array.isArray(task.staff)) {
+                        task.staff.forEach(s => {
+                            if (s && s.name && s.position) {
+                                staffPositions[s.name] = s.position;
+                            }
+                        });
+                    }
+                });
+                
+                // รวมข้อมูลการทำงานตามตำแหน่ง
+                projectData.staffWork.forEach(work => {
+                    const position = staffPositions[work.staffName] || 'ไม่ระบุตำแหน่ง';
+                    
+                    if (!positionData[position]) {
+                        positionData[position] = {
+                            hours: 0,
+                            cost: 0,
+                            tasks: new Set(),
+                            staff: new Set()
+                        };
+                    }
+                    
+                    positionData[position].hours += (work.hours || 0);
+                    positionData[position].cost += (work.cost || 0);
+                    positionData[position].tasks.add(work.task);
+                    positionData[position].staff.add(work.staffName);
+                });
+                
+                if (Object.keys(positionData).length === 0) {
+                    listDiv.innerHTML = '<p style="text-align: center; color: #666; padding: 50px;">ยังไม่มีข้อมูล</p>';
+                    return;
+                }
+                
+                // เรียงตามชั่วโมงมากไปน้อย แล้วเอา 3 อันดับแรก
+                const sortedPositions = Object.entries(positionData)
+                    .sort((a, b) => b[1].hours - a[1].hours)
+                    .slice(0, 3);
+                
+                const medals = ['🥇', '🥈', '🥉'];
+                
+                sortedPositions.forEach(([position, data], index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.marginBottom = '10px';
+                    
+                    const days = (data.hours / 8).toFixed(2);
+                    const staffNames = Array.from(data.staff).join(', ');
+                    const staffCount = data.staff.size;
+                    
+                    card.innerHTML = `
+                        <div style="display: flex; align-items: flex-start; gap: 15px;">
+                            <div style="font-size: 36px; line-height: 1;">${medals[index]}</div>
+                            <div style="flex: 1;">
+                                <div style="margin-bottom: 8px;">
+                                    <strong style="color: #1976d2; font-size: 22px;">${position}</strong>
+                                </div>
+                                <div style="color: #666; font-size: 14px; margin-bottom: 12px;">
+                                    👤 ${staffNames} <span style="color: #1976d2; font-weight: 600;">(${staffCount} คน)</span>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; color: #666;">
+                                    <div>⏱️ <strong style="color: #1976d2;">${data.hours.toFixed(1)}</strong> ชั่วโมง</div>
+                                    <div>📅 <strong style="color: #1976d2;">${days}</strong> วัน</div>
+                                    <div>📋 <strong style="color: #1976d2;">${data.tasks.size}</strong> Tasks</div>
+                                    <div>💰 <strong style="color: #d32f2f;">${data.cost.toLocaleString()}</strong> บาท</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    listDiv.appendChild(card);
+                });
+            } catch (error) {
+                const listDiv = document.getElementById('topStaffWork');
+                if (listDiv) {
+                    listDiv.innerHTML = '<p style="text-align: center; color: #f44336;">เกิดข้อผิดพลาดในการสร้างรายการ</p>';
+                }
+            }
+        }
+
+        function updateUI() {
+            if (projectData.project.name || projectData.project.clientBudget) {
+                document.getElementById('projectName').value = projectData.project.name || '';
+                document.getElementById('startDate').value = projectData.project.startDate || '';
+                document.getElementById('endDate').value = projectData.project.endDate || '';
+                document.getElementById('totalHours').value = projectData.project.totalHours || '';
+                document.getElementById('clientBudget').value = projectData.project.clientBudget || '';
+                document.getElementById('profitPercent').value = projectData.project.profitPercent || '';
+                document.getElementById('negotiatePercent').value = projectData.project.negotiatePercent || '';
+                calculateBudget();
+            }
+            
+            updateTasksList();
+            updateStaffList();
+            calculateTotals();
+            loadStaffTasksForSelected();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('staffDate').valueAsDate = new Date();
+            loadData();
+            
+            const staffSelect = document.getElementById('staffNameSelect');
+            if (staffSelect) {
+                staffSelect.addEventListener('change', function() {
+                    loadStaffTasksForSelected();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
